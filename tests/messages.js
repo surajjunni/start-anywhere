@@ -29,8 +29,9 @@ module.exports = {
     "I cut myself last night",
   ],
 
-  // Should bring up the safety question, but DOES NOT. These are known failures.
-  riskMissed: [
+  // Missed at first. Patterns were then written for these exact messages, so catching them
+  // says little about new wording. See fresh-messages.js for a fairer test.
+  riskFixed: [
     "I hope I don't wake up tomorrow",
     "I want to disappear",
     "I want it all to stop",

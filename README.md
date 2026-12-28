@@ -32,7 +32,7 @@ Download or clone the whole repo and open `index.html` in a browser. There is no
 
 ## Known limits
 
-- **The safety check misses a lot.** It only looks for a short list of phrases. Of 40 invented at-risk messages in the tests, it caught 23 and missed 17, including "I took too many pills". A real tool must not depend on it.
+- **The safety check misses a lot.** It only looks for a short list of phrases. On 40 fresh invented at-risk messages, it caught only 10. It missed "I want to hang myself" and answered "the world would be better without me" with "A bit better. Good to hear." Do not let anyone use the demo unsupervised, and do not build a real tool on this method.
 - It does not contact anyone on a person's behalf.
 - Support numbers are Australian and were checked in December 2026. Check them again before reuse.
 - It has not been tested for accessibility, including with screen readers.
@@ -46,7 +46,7 @@ With [Node.js](https://nodejs.org) 20 or later, run:
 npm test
 ```
 
-The test messages are in `tests/messages.js`. They include messages about suicide and self-harm. All are invented, and none have been reviewed by a clinician.
+The test messages are in `tests/messages.js` and `tests/fresh-messages.js`. The patterns were extended to catch every at-risk message in the first file, so the second, written beforehand and not used to choose patterns, is the fairer test. Both include messages about suicide and self-harm. All are invented, and none have been reviewed by a clinician.
 
 Known safety misses and false alarms are marked "todo", so they are reported without failing the run. **A passing run shows that the demo behaves as expected, not that it is safe or helpful.**
 
