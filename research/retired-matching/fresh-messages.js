@@ -1,3 +1,4 @@
+// Research data for retired code. Content note: messages about suicide and self-harm.
 // A second set of invented messages, written before the safety patterns were extended
 // and not used to choose them. They were written by the same author as the patterns
 // and have not been reviewed by a clinician, so treat the result as a rough guide.

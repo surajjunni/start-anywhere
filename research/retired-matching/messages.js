@@ -1,3 +1,4 @@
+// Research data for retired code. Content note: messages about suicide and self-harm.
 // Invented test messages, grouped by what the demo does with them today.
 // None came from real people. They were not written or reviewed by a clinician.
 // Content note: this file contains messages about suicide and self-harm.
