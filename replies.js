@@ -1,5 +1,5 @@
 // Every reply the demo can give, for reviewing and editing in one place.
-// "\n" starts a new line. Keep each id the same: match.js uses it.
+// "\n" starts a new line.
 // Headings, buttons and the calming activities are in index.html.
 const REPLIES = {
   starts: [
@@ -74,6 +74,7 @@ const REPLIES = {
       step: "Notice one thing that was part of today being easier.\nYou could write it down for another day."
     }
   ],
+  // Not used: the demo is tap-only. Kept with match.js for research.
   typed: {
     notOkay: "I’m sorry it’s like that today.\nYou can say more, or just be here for a bit.",
     ugh: "Yeah. One of those days.",
@@ -92,9 +93,9 @@ const REPLIES = {
     helped: "Good. That can be enough for now.",
     nope: "That’s fine. It doesn’t have to fit.",
     back: "Back here. No rush.",
-    written: "Thanks for putting something down. It’s gone from the page now.\nYou can write again, or choose something else.",
-    blank: "Leaving it blank is fine too."
+    written: "Thanks for taking that time.\nYou can write again, or choose something else."
   },
+  // Not used: the demo is tap-only. Kept for review if typing ever returns.
   safety: {
     intro: "I want to check on your safety before anything else.",
     question: "Are you thinking about hurting yourself or ending your life right now?",

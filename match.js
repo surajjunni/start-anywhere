@@ -1,3 +1,6 @@
+// NOT USED BY THE DEMO, which is tap-only. Kept as a research record because its safety
+// check missed 30 of 40 fresh at-risk messages. Do not connect it to a real tool.
+//
 // Decides which reply suits a typed message. It uses simple word patterns, not understanding.
 // Order matters: the safety check always runs first.
 const MATCH = (() => {

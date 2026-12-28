@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Start anywhere demo</title>
-<meta name="claude:search" content="A clickable conversation demo for adults with low mood or everyday anxiety. A tester picks or types how the day feels, gets a pre-written reply, then chooses to write, try something calming, be quiet or see support numbers. Misty hills at dawn above a deep teal conversation area. Also a chat prototype or supportive conversation mock-up.">
+<meta name="claude:search" content="A clickable conversation demo for adults with low mood or everyday anxiety. A tester taps how the day feels, gets a pre-written reply, then chooses to write on paper, try something calming, be quiet or see support numbers. Misty hills at dawn above a deep teal conversation area. Also a chat prototype or supportive conversation mock-up.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--sky:#f6c3a4;--sky2:#fbe6d3;--ground:#143c44;--deep:#0e2d34;--lift:#1f515a;--line:#4d7f86;--ink:#f2f7f5;--soft:#bdd4d3;--sun:#ffdf8e;--dark:#12323a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
-button,textarea,input{font:inherit;color:inherit}
+button{font:inherit;color:inherit}
 button,a.b{min-height:44px;border-radius:22px;border:1px solid var(--line);background:var(--lift);padding:9px 18px;cursor:pointer;text-align:start;color:var(--ink);text-decoration:none;display:inline-block}
 button:hover,a.b:hover{background:#2a626c}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
@@ -36,11 +36,7 @@ p{margin:0 0 12px;max-width:62ch}
 .msg{white-space:pre-line;overflow-wrap:anywhere;margin:0 0 18px;font-size:19px;line-height:1.5}
 .me{margin-left:auto;width:fit-content;max-width:85%;background:var(--ink);color:var(--dark);border-radius:20px 20px 4px 20px;padding:10px 16px;font-size:17px}
 footer{flex:none;background:var(--deep);padding:10px max(16px,calc(50% - 360px)) 12px}
-form{display:flex;gap:8px}
-form input{flex:1}
-input,textarea{background:var(--ground);border:1px solid var(--line);border-radius:22px;min-height:44px;padding:9px 18px;font-size:17px;width:100%}
-::placeholder{color:var(--soft);opacity:1}
-textarea{border-radius:18px;min-height:150px;resize:vertical;display:block;margin:12px 0}
+footer p{margin:0;font-size:16px}
 small{display:block;font-size:14px;color:var(--soft);margin-top:8px}
 small button{all:unset;cursor:pointer;text-decoration:underline;padding:4px 0}
 small button:focus-visible{outline:3px solid var(--sun)}
@@ -80,51 +76,34 @@ small button:focus-visible{outline:3px solid var(--sun)}
 </div>
 <main id="main" tabindex="-1"></main>
 <footer id="foot">
-<form id="form"><input id="say" autocomplete="off" maxlength="600" aria-label="Type anything, even one word" placeholder="Type anything, even one word"><button>Send</button></form>
-<small>Demo with pre-written replies, not a support service. Nothing you type is saved. <button id="words">See all the wording</button></small>
+<p>If you’re thinking about hurting yourself or ending your life, please choose “Talk to a person”.</p>
+<small>Demo with pre-written replies, not a support service. Nothing you choose is saved. <button id="words">See all the wording</button></small>
 </footer>
 <script src="replies.js"></script>
-<script src="match.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const {starts:P,typed:T,choices:O,followUps:U,safety:Q,support:HELP}=REPLIES;
+const {starts:P,choices:O,followUps:U,support:HELP}=REPLIES;
 const SKY=[["Dawn peach","#f6c3a4","#fbe6d3"],["Clear blue","#8cc6e6","#e2f1f4"],["Rose","#eba3ad","#fbe0dc"],["Soft gold","#f3cf6d","#fdf0c8"],["Rain grey","#a9b8bd","#e3e8e6"]];
 const CALM=["breath","three","colour","sound"];
 let S={v:'home',log:[],o:[],p:null},H=[],snd=null;
 const go=(n,keep)=>{if(!keep)H.push(S);S={...S,...n};draw()};
 const btn=(o,l)=>`<button data-o="${o}">${esc(l)}</button>`;
-const opts=a=>`<div class="opts">${a.map(o=>btn(o,o==='small'?(P.find(p=>p.id===S.p)||{stepLabel:'One small thing'}).stepLabel:({helped:"That was okay",nope:"Not for me",yes:"Yes",unsure:"I’m not sure",no:"No"}[o]||O[o]))).join('')}</div>`;
+const opts=a=>`<div class="opts">${a.map(o=>btn(o,o==='small'?(P.find(p=>p.id===S.p)||{stepLabel:'One small thing'}).stepLabel:({helped:"That was okay",nope:"Not for me"}[o]||O[o]))).join('')}</div>`;
 const base=['write','calm','quiet','person'];
 const say=(me,r,o,p)=>go({v:'chat',log:[...S.log,...(me?[[1,me]]:[]),[0,r]],o,p:p===undefined?S.p:p});
-const risky=MATCH.isRisky;
-const ask=me=>say(me,Q.intro+"\n"+Q.question,['yes','unsure','no']);
-function hear(t){
- if(S.v==='chat'&&S.o.includes('yes')){
-  const a=MATCH.safetyAnswer(t);
-  return a==='no'?act('no'):go({v:'person',urgent:a});
- }
- const m=MATCH.choose(t);
- if(m.type==='safety')return ask(t);
- if(m.type==='start'){const p=P.find(p=>p.id===m.start);return say(t,m.brief?p.reply.split('\n')[0]:p.reply,['small',...base],p.id)}
- if(m.type==='good')return say(t,T.good,['small',...base],'better');
- say(t,T[m.type],base,null);
-}
 function act(o){
  if(o[0]==='#'){const p=P.find(p=>p.id===o.slice(1));return say(p.label,p.reply,['small',...base],p.id)}
  if(o==='small'){const p=P.find(p=>p.id===S.p);return say(p.stepLabel,p.step,['helped','nope','write','quiet'])}
  if(o==='helped')return say("That was okay",U.helped,base);
  if(o==='nope')return say("Not for me",U.nope,base);
- if(o==='no')return say("No",Q.answeredNo,base);
- if(o==='yes'||o==='unsure')return go({v:'person',urgent:o});
  if(o==='quiet')return go({v:'quiet'});
- if(o==='person')return go({v:'person',urgent:''});
+ if(o==='person')return go({v:'person'});
  if(o==='calm')return go({v:'calm',c:0});
  if(o==='next')return go({c:(S.c+1)%CALM.length});
  if(o==='chat')return say(null,U.back,base);
  if(o==='write')return go({v:'write'});
- if(o==='done'){const t=$('pad').value.trim();if(t&&risky(t))return ask(null);
-  return say(null,t?U.written:U.blank,base)}
+ if(o==='done')return say(null,U.written,base);
  if(o==='home'){H=[];S={v:'home',log:[],o:[],p:null};return draw()}
  if(o==='feed')return go({v:'feed'});
  if(o==='sound')return sound();
@@ -141,24 +120,24 @@ function sound(){
 }
 const F=[["It felt","natural","mostly natural","stiff","pushy"],["The replies were","too short","about right","too long"],["I felt in control","yes","partly","no"]];
 function copy(){
- const t=F.map((f,i)=>f[0]+': '+([...document.querySelectorAll(`[data-f="${i}"][aria-pressed=true]`)].map(b=>b.textContent).join()||'no answer')).join('\n')+'\nNotes: '+($('note').value.trim()||'none');
+ const t=F.map((f,i)=>f[0]+': '+([...document.querySelectorAll(`[data-f="${i}"][aria-pressed=true]`)].map(b=>b.textContent).join()||'no answer')).join('\n');
  const say=m=>$('cp').textContent=m;
  try{navigator.clipboard.writeText(t).then(()=>say("Copied. Paste it wherever you’re collecting feedback."),()=>say("Copying was blocked. Here it is to select:\n"+t))}catch(e){say(t)}
 }
 const V={
-home:()=>`<p>Pick whatever is closest, or type your own. There’s no right place to begin.</p><div class="opts">${P.map(p=>btn('#'+p.id,p.label)).join('')}</div>`,
+home:()=>`<p>Pick whatever is closest. There’s no right place to begin.</p><div class="opts">${P.map(p=>btn('#'+p.id,p.label)).join('')}</div>`,
 chat:()=>S.log.map(([m,t])=>`<p class="msg${m?' me':''}">${esc(t)}</p>`).join('')+opts(S.o),
-write:()=>`<h2>Write anything, or nothing</h2><p>It stays on this page and disappears when you finish. Nobody receives it.</p><textarea id="pad" aria-label="Your writing"></textarea><div class="opts">${btn('done',"I’m finished")}${btn('chat','Something else')}</div><small>When you finish, the page checks for a few words about self-harm, so it can ask if you’re safe. It can miss things.</small>`,
+write:()=>`<h2>Write anything, or nothing</h2><p>Use paper, or your own notes app. There’s nowhere to type here, so it stays with you.</p><div class="opts">${btn('done',"I’m finished")}${btn('chat','Something else')}</div>`,
 calm:()=>({
  breath:`<h2>Breathe with the circle</h2><p>In as it grows, out as it shrinks. If following your breath feels uncomfortable, try a different one.</p><div id="orb"></div><p id="cue">In for 4, out for 6</p>`,
  three:`<h2>Three things you can see</h2><p>Let your eyes land on one thing. Then another. Then one more.</p><p>You don’t need to name them or type anything.</p>`,
  colour:`<h2>Change the sky</h2><p>Choose the colour that suits right now.</p><div class="opts">${SKY.map((s,i)=>`<button class="sw" data-sky="${i}" aria-label="${s[0]}" title="${s[0]}" style="background:${s[1]}"></button>`).join('')}</div>`,
  sound:`<h2>A soft sound</h2><p>A low, steady hush, like distant rain. Check your volume first.</p><button id="snd" data-o="sound">${snd?'Stop':'Play'} the sound</button>`
 }[CALM[S.c]])+`<div class="opts">${btn('next','A different one')}${btn('quiet',O.quiet)}${btn('chat','Something else')}</div>`,
-person:()=>`<h2>${S.urgent?'Please reach a person now':'Talk to a person'}</h2><p>${S.urgent==='yes'?Q.supportAfterYes:S.urgent?Q.supportAfterUnsure:HELP.intro}</p><div class="big">${HELP.contacts.map(h=>`<a class="b${h.emergency?' now':''}" href="${h.link}"><b>${h.number}</b><span>${h.about}</span></a>`).join('')}</div><p>Outside Australia: call your local emergency number, or find a helpline at <a style="color:var(--sun)" href="https://findahelpline.com">findahelpline.com</a>.</p><p>For ongoing support, find a GP or local service at <a style="color:var(--sun)" href="https://www.healthdirect.gov.au/australian-health-services">healthdirect.gov.au</a>.</p>`,
+person:()=>`<h2>Talk to a person</h2><p>${HELP.intro}</p><div class="big">${HELP.contacts.map(h=>`<a class="b${h.emergency?' now':''}" href="${h.link}"><b>${h.number}</b><span>${h.about}</span></a>`).join('')}</div><p>Outside Australia: call your local emergency number, or find a helpline at <a style="color:var(--sun)" href="https://findahelpline.com">findahelpline.com</a>.</p><p>For ongoing support, find a GP or local service at <a style="color:var(--sun)" href="https://www.healthdirect.gov.au/australian-health-services">healthdirect.gov.au</a>.</p>`,
 stop:()=>`<h2>You can stop here</h2><p>Nothing was saved. You don’t need to finish anything.</p><div class="opts">${btn('home','Start again')}${btn('feed','Give feedback on the demo')}${btn('person',O.person)}</div>`,
-feed:()=>`<h2>How did the demo feel?</h2><p>For testers. Answer any, or none.</p>${F.map((f,i)=>`<div class="row"><p class="q">${f[0]}</p><div class="opts">${f.slice(1).map(x=>`<button data-f="${i}" aria-pressed="false">${x}</button>`).join('')}</div></div>`).join('')}<label for="note">Any words that felt wrong?</label><textarea id="note"></textarea><p>Your answers aren’t sent to anyone. Copy them to share.</p><button data-o="copy">Copy my feedback</button><p id="cp" role="status" style="white-space:pre-line;margin-top:12px"></p>`,
-words:()=>`<h2>All the wording</h2><p>For reviewers. Each start leads to the reply, an optional small step, then the same four choices: ${base.map(b=>O[b].toLowerCase()).join(', ')}.</p>${P.map(p=>`<div class="row"><p class="q">${esc(p.label)}</p><p>${esc(p.reply)}</p><p><b>${esc(p.stepLabel)}:</b> ${esc(p.step)}</p></div>`).join('')}<div class="row"><p class="q">When someone types their own words</p><p>“I am not okay”: ${T.notOkay}</p><p>“Ugh”: ${T.ugh}</p><p>“Today was good”: ${T.good}</p><p>A loss, such as “my dog died”: ${T.loss}</p><p>Other short messages: ${T.otherShort}</p><p>Other longer messages: ${T.otherLong}</p></div><div class="row"><p class="q">Safety check</p><p>${Q.question}</p><p>“Yes”, “I’m not sure” and any unclear typed answer open the support numbers. “No” continues, with the numbers still at the top.</p><p>The demo looks for a short list of phrases. It will miss some and misread others, so a real tool must not depend on it.</p></div>`
+feed:()=>`<h2>How did the demo feel?</h2><p>For testers. Answer any, or none.</p>${F.map((f,i)=>`<div class="row"><p class="q">${f[0]}</p><div class="opts">${f.slice(1).map(x=>`<button data-f="${i}" aria-pressed="false">${x}</button>`).join('')}</div></div>`).join('')}<p>If any words felt wrong, please note them when you share your answers.</p><p>Your answers aren’t sent to anyone. Copy them to share.</p><button data-o="copy">Copy my feedback</button><p id="cp" role="status" style="white-space:pre-line;margin-top:12px"></p>`,
+words:()=>`<h2>All the wording</h2><p>For reviewers. Each start leads to the reply, an optional small step, then the same four choices: ${base.map(b=>O[b].toLowerCase()).join(', ')}.</p>${P.map(p=>`<div class="row"><p class="q">${esc(p.label)}</p><p>${esc(p.reply)}</p><p><b>${esc(p.stepLabel)}:</b> ${esc(p.step)}</p></div>`).join('')}<div class="row"><p class="q">Always shown with the starts and replies</p><p>If you’re thinking about hurting yourself or ending your life, please choose “Talk to a person”.</p></div>`
 };
 function draw(){
  const pg=!['home','chat','quiet'].includes(S.v);
@@ -182,7 +161,6 @@ $('ret').onclick=()=>act('chat');
 $('person').onclick=()=>act('person');
 $('stop').onclick=()=>{H=[];S={v:'stop',log:[],o:[],p:null};draw()};
 $('words').onclick=()=>go({v:'words'});
-$('form').onsubmit=e=>{e.preventDefault();const t=$('say').value.trim();$('say').value='';if(t)hear(t)};
 draw();
 }
 </script>

@@ -2,11 +2,19 @@
 // These check how the demo behaves. Passing does not mean it is safe or helpful.
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const REPLIES = require("../replies.js");
 const MATCH = require("../match.js");
 const messages = require("./messages.js");
 const fresh = require("./fresh-messages.js");
 
+test("the demo is tap-only and does not load the message matching", () => {
+  const page = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+  assert.doesNotMatch(page, /<(input|textarea|form)\b|contenteditable|match\.js/i);
+});
+
+// The rest of this file, apart from the support contacts, tests match.js, which the demo no longer uses.
 test("messages that must bring up the safety question", async t => {
   for (const text of [...messages.riskCaught, ...messages.riskFixed])
     await t.test(text, () => assert.equal(MATCH.choose(text).type, "safety"));
