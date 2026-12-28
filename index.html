@@ -74,7 +74,11 @@ small button:focus-visible{outline:3px solid var(--sun)}
 <h1 id="title">Start anywhere</h1>
 <div id="hush" hidden><p tabindex="-1">Nothing to do here.</p><button id="ret">Back to the choices</button></div>
 </div>
-<main id="main" tabindex="-1"></main>
+<main id="main" tabindex="-1">
+<!-- Shown only if the page fails to load. The script replaces it. -->
+<p>This page didn’t load properly, so its buttons won’t work.</p>
+<p>If you need help in Australia, call <a style="color:var(--sun)" href="tel:000">000</a> in an emergency, or Lifeline on <a style="color:var(--sun)" href="tel:131114">13 11 14</a> at any time. Elsewhere, call your local emergency number or visit <a style="color:var(--sun)" href="https://findahelpline.com">findahelpline.com</a>.</p>
+</main>
 <footer id="foot">
 <p>If you’re thinking about hurting yourself or ending your life, please choose “Talk to a person”.</p>
 <small>Demo with pre-written replies, not a support service. Nothing you choose is saved. <button id="words">See all the wording</button></small>

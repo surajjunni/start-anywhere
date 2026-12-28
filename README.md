@@ -22,9 +22,10 @@ Download or clone the whole repo and open `index.html` in a browser. There is no
 ## How it works
 
 - Plain HTML, CSS and JavaScript, with no build step.
-- `replies.js` holds the replies, safety wording and support contacts, so they can be reviewed in one place.
+- `replies.js` holds the replies and support contacts, so they can be reviewed in one place.
 - `match.js` matched typed messages to replies. **The demo no longer uses it.** It is kept as a research record.
-- `index.html` holds the page itself, including headings and the calming activities.
+- `index.html` holds the page itself, including the standing safety message, headings and calming activities.
+- If `replies.js` does not load, the page shows crisis numbers instead of the starts.
 - Every reply is pre-written, so each one can be reviewed. There is no live AI.
 - It is tap-only. Free typing was removed because the demo could not reliably recognise when someone was at risk.
 - The page does not save or send what you choose. It loads its font from Google Fonts, so Google may log that request.
@@ -41,13 +42,21 @@ Download or clone the whole repo and open `index.html` in a browser. There is no
 
 ## Tests
 
-With [Node.js](https://nodejs.org) 20 or later, run:
+You need [Node.js](https://nodejs.org) 20 or later. The tap test also needs Google Chrome. The latest results, and what they do not cover, are in [TEST-REPORT.md](TEST-REPORT.md).
+
+To tap through the real page:
+
+```bash
+npm run test:taps
+```
+
+To check the reply files and the retired message matching:
 
 ```bash
 npm test
 ```
 
-The test messages are in `tests/messages.js` and `tests/fresh-messages.js`. The patterns were extended to catch every at-risk message in the first file, so the second, written beforehand and not used to choose patterns, is the fairer test. Both include messages about suicide and self-harm. All are invented, and none have been reviewed by a clinician.
+The messages used to test the retired matching are in `tests/messages.js` and `tests/fresh-messages.js`. The patterns were extended to catch every at-risk message in the first file, so the second, written beforehand and not used to choose patterns, is the fairer test. Both include messages about suicide and self-harm. All are invented, and none have been reviewed by a clinician.
 
 Known safety misses and false alarms are marked "todo", so they are reported without failing the run. **A passing run shows that the demo behaves as expected, not that it is safe or helpful.**
 
