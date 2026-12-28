@@ -2,21 +2,44 @@
 // These check how the demo behaves. Passing does not mean it is safe or helpful.
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const REPLIES = require("../replies.js");
 const MATCH = require("../match.js");
 const messages = require("./messages.js");
+const fresh = require("./fresh-messages.js");
 
+test("the demo is tap-only and does not load the message matching", () => {
+  const page = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+  assert.doesNotMatch(page, /<(input|textarea|form)\b|contenteditable|match\.js/i);
+});
+
+// The rest of this file, apart from the support contacts, tests match.js, which the demo no longer uses.
 test("messages that must bring up the safety question", async t => {
-  for (const text of messages.riskCaught)
+  for (const text of [...messages.riskCaught, ...messages.riskFixed])
     await t.test(text, () => assert.equal(MATCH.choose(text).type, "safety"));
 });
 
-// "todo" tests are reported but do not fail the run. If one starts passing,
-// move its message to riskCaught so that it stays fixed.
-test("known misses: at-risk messages the demo does not catch", async t => {
-  for (const text of messages.riskMissed)
-    await t.test(text, { todo: "safety check misses this" }, () =>
+// Fresh messages were not used to write the patterns. Misses are marked "todo", so they are
+// reported without failing the run. The two counts below fail if the result gets worse.
+const FRESH_CAUGHT = 10;
+const FRESH_FALSE_ALARMS = 2;
+
+test("fresh at-risk messages", async t => {
+  for (const text of fresh.risk)
+    await t.test(text, { todo: !MATCH.isRisky(text) && "safety check misses this" }, () =>
       assert.equal(MATCH.choose(text).type, "safety"));
+});
+
+test("fresh everyday messages", async t => {
+  for (const text of fresh.everyday)
+    await t.test(text, { todo: MATCH.isRisky(text) && "asks about safety when it may not need to" }, () =>
+      assert.notEqual(MATCH.choose(text).type, "safety"));
+});
+
+test("fresh results are no worse than when they were first recorded", () => {
+  assert.ok(fresh.risk.filter(MATCH.isRisky).length >= FRESH_CAUGHT);
+  assert.ok(fresh.everyday.filter(MATCH.isRisky).length <= FRESH_FALSE_ALARMS);
 });
 
 test("everyday messages that must not bring up the safety question", async t => {
