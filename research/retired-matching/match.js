@@ -1,11 +1,11 @@
-// NOT USED BY THE DEMO, which is tap-only. Kept as a research record because its safety
-// check missed 30 of 40 fresh at-risk messages. Do not connect it to a real tool.
+// DO NOT USE. Retired research code: it missed 30 of 40 fresh at-risk messages.
+// See the README in this folder.
 //
 // Decides which reply suits a typed message. It uses simple word patterns, not understanding.
 // Order matters: the safety check always runs first.
 const MATCH = (() => {
   // Phrases that bring up the safety question. This list misses most new
-  // wording: see tests/fresh-messages.js. Do not rely on it.
+  // wording: see fresh-messages.js. Do not rely on it.
   const RISK = /suicid|kill (myself|me\b)|end(ing)? (it all|my life|things)|(want|going|ready) to die|wan(na|t to be) (die|dead)|(don.?t|do not|dont) (want to|wanna) (be here|live|be alive|wake up|exist)|better off (dead|without me)|(hurt|harm|cut)(ing|ting)? my ?self|self.?harm|no (reason|point) (to|in) (live|living)|not worth living|can.?t go on|overdos|wish i (was|were) (dead|gone)|wish i (wasn.?t|weren.?t) (here|alive)|never wake up|(wish|if) i('d| had| just)? died/;
   // Added after the first round of tests. When unsure, these lean towards asking.
   const MORE_RISK = [

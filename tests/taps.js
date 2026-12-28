@@ -32,15 +32,47 @@ function tapThrough() {
   const heading = () => (q("main h2") || {}).innerText;
   let where = "";
 
+  // WCAG contrast between text and the nearest solid background behind it. Text drawn
+  // straight onto the sky or hills has no single background, so it is not measured.
+  const light = colour => {
+    const [r, g, b] = colour.match(/[\d.]+/g).slice(0, 3).map(v => v / 255)
+      .map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  function contrast(element) {
+    for (let e = element; e; e = e.parentElement) {
+      const back = getComputedStyle(e).backgroundColor;
+      if (back !== "rgba(0, 0, 0, 0)") {
+        const [a, b] = [light(getComputedStyle(element).color), light(back)].sort((x, y) => y - x);
+        return (a + 0.05) / (b + 0.05);
+      }
+      if (e.id === "scene") return null;
+    }
+    return null;
+  }
+  function checkAccess(name) {
+    const withText = [...document.querySelectorAll("body *")].filter(e => shown(e) && !e.closest("svg, script") &&
+      [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()));
+    const faint = withText.filter(e => { const c = contrast(e); return c !== null && c < 4.5; });
+    check("Every screen: text contrast is at least 4.5 to 1", name + faint.map(e => ` "${e.innerText}"`), !faint.length);
+    check("Every screen: keyboard focus lands on something visible", name,
+      document.activeElement !== document.body && shown(document.activeElement));
+    const buttons = [...document.querySelectorAll("button, a")].filter(shown);
+    check("Every screen: every button and link has a name", name,
+      buttons.every(b => (b.getAttribute("aria-label") || b.innerText).trim()));
+  }
+
   function tap(selector) {
     const button = q(selector);
     if (!shown(button)) throw new Error(`${where}: no visible button for ${selector}`);
+    button.focus();
     button.click();
     check("Every screen: help is visible, or one tap away", `${where} > ${selector}`,
       shown(q("#person")) || shown(q('main a[href="tel:131114"]')));
     check("Every screen: no broken text or typing boxes", `${where} > ${selector}`,
       !/undefined|NaN|\[object/.test(document.body.innerText) &&
       !q("input, textarea, form, [contenteditable]"));
+    checkAccess(`${where} > ${selector}`);
   }
   const goHome = () => { tap("#stop"); tap('[data-o="home"]'); };
 
@@ -95,6 +127,14 @@ function tapThrough() {
       check("Calming activities", title, heading() === title);
       tap('main [data-o="next"]');
     }
+
+    where = "all wording and feedback";
+    tap("#stop");
+    tap('[data-o="feed"]');
+    tap('[data-f="0"]');
+    goHome();
+    tap("#words");
+    tap("#back");
 
     where = "support page";
     tap("#person");

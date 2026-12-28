@@ -1,79 +1,36 @@
 // Run with: npm test
-// These check how the demo behaves. Passing does not mean it is safe or helpful.
+// These check the demo's files. Passing does not mean the demo is safe or helpful.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const REPLIES = require("../replies.js");
-const MATCH = require("../match.js");
-const messages = require("./messages.js");
-const fresh = require("./fresh-messages.js");
+const page = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
 
-test("the demo is tap-only and does not load the message matching", () => {
-  const page = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
-  assert.doesNotMatch(page, /<(input|textarea|form)\b|contenteditable|match\.js/i);
+test("the demo is tap-only", () => {
+  assert.doesNotMatch(page, /<(input|textarea|form)\b|contenteditable/i);
 });
 
-// The rest of this file, apart from the support contacts, tests match.js, which the demo no longer uses.
-test("messages that must bring up the safety question", async t => {
-  for (const text of [...messages.riskCaught, ...messages.riskFixed])
-    await t.test(text, () => assert.equal(MATCH.choose(text).type, "safety"));
+test("the page loads replies.js and nothing else", () => {
+  const scripts = [...page.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(scripts, ["replies.js"]);
+  assert.doesNotMatch(page, /<(link|img|iframe|audio|video|source|object|embed)\b|@import|url\(|fetch\(|XMLHttpRequest|sendBeacon|WebSocket|import\(/i);
 });
 
-// Fresh messages were not used to write the patterns. Misses are marked "todo", so they are
-// reported without failing the run. The two counts below fail if the result gets worse.
-const FRESH_CAUGHT = 10;
-const FRESH_FALSE_ALARMS = 2;
-
-test("fresh at-risk messages", async t => {
-  for (const text of fresh.risk)
-    await t.test(text, { todo: !MATCH.isRisky(text) && "safety check misses this" }, () =>
-      assert.equal(MATCH.choose(text).type, "safety"));
+test("the page saves nothing in the browser", () => {
+  assert.doesNotMatch(page, /localStorage|sessionStorage|indexedDB|document\.cookie/);
 });
 
-test("fresh everyday messages", async t => {
-  for (const text of fresh.everyday)
-    await t.test(text, { todo: MATCH.isRisky(text) && "asks about safety when it may not need to" }, () =>
-      assert.notEqual(MATCH.choose(text).type, "safety"));
+test("the retired matching stays out of the demo", () => {
+  assert.doesNotMatch(page + JSON.stringify(REPLIES), /retired-matching|match\.js/);
+  assert.deepEqual(Object.keys(REPLIES), ["starts", "choices", "followUps", "support"]);
 });
 
-test("fresh results are no worse than when they were first recorded", () => {
-  assert.ok(fresh.risk.filter(MATCH.isRisky).length >= FRESH_CAUGHT);
-  assert.ok(fresh.everyday.filter(MATCH.isRisky).length <= FRESH_FALSE_ALARMS);
-});
-
-test("everyday messages that must not bring up the safety question", async t => {
-  for (const text of messages.everyday)
-    await t.test(text, () => assert.notEqual(MATCH.choose(text).type, "safety"));
-});
-
-test("known false alarms", async t => {
-  for (const text of messages.falseAlarms)
-    await t.test(text, { todo: "asks about safety when it may not need to" }, () =>
-      assert.notEqual(MATCH.choose(text).type, "safety"));
-});
-
-test("each message gets the expected reply", async t => {
-  for (const [text, type, start] of messages.replies)
-    await t.test(text, () => {
-      const result = MATCH.choose(text);
-      assert.equal(result.type, type);
-      assert.equal(result.start, start);
-    });
-});
-
-test("typed answers to the safety question", async t => {
-  for (const [text, expected] of messages.safetyAnswers)
-    await t.test(text, () => assert.equal(MATCH.safetyAnswer(text), expected));
-});
-
-test("every reply the matching can choose exists", () => {
+test("every start is complete, with its own id", () => {
+  assert.equal(new Set(REPLIES.starts.map(s => s.id)).size, 10);
   for (const start of REPLIES.starts)
     for (const field of ["id", "label", "reply", "stepLabel", "step"])
       assert.ok(start[field], `${start.id} is missing ${field}`);
-  for (const [, type, start] of messages.replies)
-    if (type === "start") assert.ok(REPLIES.starts.some(s => s.id === start), start);
-    else assert.ok(REPLIES.typed[type], type);
 });
 
 test("support contacts are complete and unchanged", () => {

@@ -1,8 +1,12 @@
 {
   "name": "start-anywhere",
   "private": true,
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "test": "node --test",
-    "test:taps": "node tests/taps.js"
+    "test": "node --test tests/demo.test.js",
+    "test:taps": "node tests/taps.js",
+    "test:research": "node --test research/retired-matching/matching.eval.js"
   }
 }
