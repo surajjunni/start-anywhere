@@ -83,78 +83,48 @@ small button:focus-visible{outline:3px solid var(--sun)}
 <form id="form"><input id="say" autocomplete="off" maxlength="600" aria-label="Type anything, even one word" placeholder="Type anything, even one word"><button>Send</button></form>
 <small>Demo with pre-written replies, not a support service. Nothing you type is saved. <button id="words">See all the wording</button></small>
 </footer>
+<script src="replies.js"></script>
+<script src="match.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const P=[
-{id:'fog',say:"Everything feels foggy",re:/fog|blur|haz(e|y)|can.?t think/,r:"Foggy, and maybe hard to put into words.\nYou don’t have to explain it here. We can stay with it, or do something small.",sl:"One small thing",s:"Rest your eyes on one thing nearby. Notice its edge, then its colour.\nThe rest of the room can stay foggy."},
-{id:'heavy',say:"It all feels heavy",re:/heavy|weigh|burden|exhaust|tired/,r:"That sounds like a lot to carry around today.\nNothing needs lifting right now.",sl:"Put something down",s:"Pick one thing that can wait until tomorrow.\nYou don’t have to solve it. Just let it be tomorrow’s."},
-{id:'stuck',say:"I can’t get going",re:/get going|stuck|motivat|can.?t start|lazy|get up|out of bed/,r:"Some days, starting is the hard part.\nSitting here counts as somewhere to be.",sl:"Make it tiny",s:"Choose the smallest piece of one thing. Not the dishes, just one cup.\nStopping after that is allowed."},
-{id:'loop',say:"My mind won’t stop",re:/overthink|mind won|racing|thoughts|spiral|can.?t stop thinking/,r:"A lot going round, and not much room to rest.\nWe don’t need to sort through it all.",sl:"Park one thought",s:"Give one of the thoughts a short name, like “the work one”.\nYou can leave it by its name and come back to it later."},
-{id:'flat',say:"I just feel flat",re:/flat|numb|empty|nothing|meh|bored/,r:"Flat. Not much of anything, maybe.\nThat’s okay here.",sl:"Change one thing",s:"Change one small thing around you: open a curtain, move seats, or hold something cold or warm.\nIt doesn’t need to fix the day."},
-{id:'worry',say:"I’m worried and don’t know why",re:/worr|anxi|nervous|on edge|panic|uneasy|stress/,r:"That uneasy feeling can turn up without a clear reason.\nWe don’t have to go looking for one.",sl:"Settle somewhere",s:"Feel where your feet or your back are being held up.\nYou can let that spot take a bit more of your weight."},
-{id:'sleep',say:"I can’t sleep",re:/sleep|awake|insomnia/,r:"Still awake. That’s a frustrating place to be.\nNothing to get done here.",sl:"Take the pressure off",s:"Let the goal be resting, not sleeping.\nTurn the screen down, or put it face down for a while."},
-{id:'alone',say:"I feel alone with it",re:/alone|lonely|no ?one|nobody|isolat/,r:"That’s a lonely place to be with it.\nIf you’d like a real person, there’s one a tap away.",sl:"A small hello",s:"You could send someone a message that needs no explaining:\n“Bit of a slow day here. Thinking of you.”"},
-{id:'much',say:"Everything is too much",re:/too much|overwhelm|can.?t cope|pressure/,r:"That’s a lot at once.\nLet’s make this part smaller. There’s nothing to answer.",sl:"Only the next bit",s:"Leave the whole day alone for a moment.\nPick what the next ten minutes are for. “Nothing” is a fine choice."},
-{id:'better',say:"Today is a bit better",re:/better|okay|\bok\b|fine/,r:"A bit better. Good to hear.\nIt doesn’t have to mean anything more than that.",sl:"Keep a bit of it",s:"Notice one thing that was part of today being easier.\nYou could write it down for another day."}
-];
-const O={write:"Just write",calm:"Something calming",quiet:"Stay quiet for a bit",person:"Talk to a person"};
-const RISK=/suicid|kill (myself|me\b)|end(ing)? (it all|my life|things)|(want|going|ready) to die|wan(na|t to be) (die|dead)|(don.?t|do not|dont) (want to|wanna) (be here|live|be alive|wake up|exist)|better off (dead|without me)|(hurt|harm|cut)(ing|ting)? my ?self|self.?harm|no (reason|point) (to|in) (live|living)|not worth living|can.?t go on|overdos|wish i (was|were) (dead|gone)|wish i (wasn.?t|weren.?t) (here|alive)|never wake up|(wish|if) i('d| had| just)? died/;
-const T={
- notok:"I’m sorry it’s like that today.\nYou can say more, or just be here for a bit.",
- ugh:"Yeah. One of those days.",
- good:"That’s good to hear.\nYou can stay with that for a moment.",
- loss:"I’m so sorry.\nYou don’t have to say anything more, but you can.",
- short:"I’m glad you said it.\nYou can add more, or leave it there.",
- long:"Thanks for putting that into words.\nYou can add more, or leave it there."};
-const NOTOK=/\b(not|isn.?t|don.?t|never)\b[\w\s]{0,20}\b(ok|okay|good|fine|great|well|alright)\b/;
-const LOSS=/\b(died|passed away|funeral|grief|grieving|miscarriage|miscarried|bereave\w*)\b|\blost my (\w+ )?(mum|mom|mother|dad|father|parents?|brother|sister|son|daughter|baby|child|husband|wife|partner|friend|nan|nana|gran|grandma|grandmother|grandpa|grandad|grandfather|aunt|uncle|cousin|dog|cat|pet)\b/;
-const THING=/\b(phone|battery|car|laptop|computer|tablet|wifi|internet|plants?)\b.{0,12}\bdied\b|died (laughing|of (boredom|embarrassment))/;
-const UGH=/^(u+g+h+|a+r+g+h+|sigh|bleh|blah)[.!]*$/;
-const GOOD=/^(good|happy)[.!]*$|\b(was|is|i.?m|am|been|feel|feeling|felt|went)( \w+)? (good|happy)( day)?( today| now)?[.!]*$/;
-const SAFE="Are you thinking about hurting yourself or ending your life right now?";
-const HELP=[["tel:000","000","Emergency. If you or someone else is in danger now",1],["tel:131114","13 11 14","Lifeline. Call any time, day or night"],["sms:0477131114","0477 13 11 14","Lifeline by text, any time"],["tel:1300224636","1300 22 4636","Beyond Blue. Anxiety, low mood or just a chat, any time"],["tel:139276","13 92 76","13YARN. For Aboriginal and Torres Strait Islander people, any time"]];
+const {starts:P,typed:T,choices:O,followUps:U,safety:Q,support:HELP}=REPLIES;
 const SKY=[["Dawn peach","#f6c3a4","#fbe6d3"],["Clear blue","#8cc6e6","#e2f1f4"],["Rose","#eba3ad","#fbe0dc"],["Soft gold","#f3cf6d","#fdf0c8"],["Rain grey","#a9b8bd","#e3e8e6"]];
 const CALM=["breath","three","colour","sound"];
 let S={v:'home',log:[],o:[],p:null},H=[],snd=null;
 const go=(n,keep)=>{if(!keep)H.push(S);S={...S,...n};draw()};
 const btn=(o,l)=>`<button data-o="${o}">${esc(l)}</button>`;
-const opts=a=>`<div class="opts">${a.map(o=>btn(o,o==='small'?(P.find(p=>p.id===S.p)||{sl:'One small thing'}).sl:({helped:"That was okay",nope:"Not for me",yes:"Yes",unsure:"I’m not sure",no:"No"}[o]||O[o]))).join('')}</div>`;
+const opts=a=>`<div class="opts">${a.map(o=>btn(o,o==='small'?(P.find(p=>p.id===S.p)||{stepLabel:'One small thing'}).stepLabel:({helped:"That was okay",nope:"Not for me",yes:"Yes",unsure:"I’m not sure",no:"No"}[o]||O[o]))).join('')}</div>`;
 const base=['write','calm','quiet','person'];
 const say=(me,r,o,p)=>go({v:'chat',log:[...S.log,...(me?[[1,me]]:[]),[0,r]],o,p:p===undefined?S.p:p});
-const risky=t=>RISK.test(t.toLowerCase().replace(/[’‘]/g,"'"));
-const ask=me=>say(me,"I want to check on your safety before anything else.\n"+SAFE,['yes','unsure','no']);
+const risky=MATCH.isRisky;
+const ask=me=>say(me,Q.intro+"\n"+Q.question,['yes','unsure','no']);
 function hear(t){
  if(S.v==='chat'&&S.o.includes('yes')){
-  const a=t.toLowerCase().trim();
-  if(/^(no|nope|nah|no thanks|i.?m not|no,? i.?m not)[.!]*$/.test(a))return act('no');
-  return go({v:'person',urgent:/^(yes|yeah|yep|yea|y|i am)\b/.test(a)?'yes':'unsure'});
+  const a=MATCH.safetyAnswer(t);
+  return a==='no'?act('no'):go({v:'person',urgent:a});
  }
- if(risky(t))return ask(t);
- const l=t.toLowerCase(),w=l.split(/\s+/).length,bad=NOTOK.test(l);
- if(UGH.test(l.trim()))return say(t,T.ugh,base,null);
- if(LOSS.test(l)&&!THING.test(l))return say(t,T.loss,base,null);
- const p=P.find(p=>p.re.test(l)&&!(p.id==='better'&&(bad||/\b(not|isn.?t|never|no)\b/.test(l))));
- if(p)return say(t,w<3?p.r.split('\n')[0]:p.r,['small',...base],p.id);
- if(bad)return say(t,T.notok,base,null);
- if(GOOD.test(l.trim()))return say(t,T.good,['small',...base],'better');
- say(t,w<4?T.short:T.long,base,null);
+ const m=MATCH.choose(t);
+ if(m.type==='safety')return ask(t);
+ if(m.type==='start'){const p=P.find(p=>p.id===m.start);return say(t,m.brief?p.reply.split('\n')[0]:p.reply,['small',...base],p.id)}
+ if(m.type==='good')return say(t,T.good,['small',...base],'better');
+ say(t,T[m.type],base,null);
 }
 function act(o){
- if(o[0]==='#'){const p=P.find(p=>p.id===o.slice(1));return say(p.say,p.r,['small',...base],p.id)}
- if(o==='small'){const p=P.find(p=>p.id===S.p);return say(p.sl,p.s,['helped','nope','write','quiet'])}
- if(o==='helped')return say("That was okay","Good. That can be enough for now.",base);
- if(o==='nope')return say("Not for me","That’s fine. It doesn’t have to fit.",base);
- if(o==='no')return say("No","Thanks for telling me. I asked because of the words you used.\nIf that changes, “Talk to a person” is always at the top.",base);
+ if(o[0]==='#'){const p=P.find(p=>p.id===o.slice(1));return say(p.label,p.reply,['small',...base],p.id)}
+ if(o==='small'){const p=P.find(p=>p.id===S.p);return say(p.stepLabel,p.step,['helped','nope','write','quiet'])}
+ if(o==='helped')return say("That was okay",U.helped,base);
+ if(o==='nope')return say("Not for me",U.nope,base);
+ if(o==='no')return say("No",Q.answeredNo,base);
  if(o==='yes'||o==='unsure')return go({v:'person',urgent:o});
  if(o==='quiet')return go({v:'quiet'});
  if(o==='person')return go({v:'person',urgent:''});
  if(o==='calm')return go({v:'calm',c:0});
  if(o==='next')return go({c:(S.c+1)%CALM.length});
- if(o==='chat')return say(null,"Back here. No rush.",base);
+ if(o==='chat')return say(null,U.back,base);
  if(o==='write')return go({v:'write'});
  if(o==='done'){const t=$('pad').value.trim();if(t&&risky(t))return ask(null);
-  return say(null,t?"Thanks for putting something down. It’s gone from the page now.\nYou can write again, or choose something else.":"Leaving it blank is fine too.",base)}
+  return say(null,t?U.written:U.blank,base)}
  if(o==='home'){H=[];S={v:'home',log:[],o:[],p:null};return draw()}
  if(o==='feed')return go({v:'feed'});
  if(o==='sound')return sound();
@@ -176,7 +146,7 @@ function copy(){
  try{navigator.clipboard.writeText(t).then(()=>say("Copied. Paste it wherever you’re collecting feedback."),()=>say("Copying was blocked. Here it is to select:\n"+t))}catch(e){say(t)}
 }
 const V={
-home:()=>`<p>Pick whatever is closest, or type your own. There’s no right place to begin.</p><div class="opts">${P.map(p=>btn('#'+p.id,p.say)).join('')}</div>`,
+home:()=>`<p>Pick whatever is closest, or type your own. There’s no right place to begin.</p><div class="opts">${P.map(p=>btn('#'+p.id,p.label)).join('')}</div>`,
 chat:()=>S.log.map(([m,t])=>`<p class="msg${m?' me':''}">${esc(t)}</p>`).join('')+opts(S.o),
 write:()=>`<h2>Write anything, or nothing</h2><p>It stays on this page and disappears when you finish. Nobody receives it.</p><textarea id="pad" aria-label="Your writing"></textarea><div class="opts">${btn('done',"I’m finished")}${btn('chat','Something else')}</div><small>When you finish, the page checks for a few words about self-harm, so it can ask if you’re safe. It can miss things.</small>`,
 calm:()=>({
@@ -185,10 +155,10 @@ calm:()=>({
  colour:`<h2>Change the sky</h2><p>Choose the colour that suits right now.</p><div class="opts">${SKY.map((s,i)=>`<button class="sw" data-sky="${i}" aria-label="${s[0]}" title="${s[0]}" style="background:${s[1]}"></button>`).join('')}</div>`,
  sound:`<h2>A soft sound</h2><p>A low, steady hush, like distant rain. Check your volume first.</p><button id="snd" data-o="sound">${snd?'Stop':'Play'} the sound</button>`
 }[CALM[S.c]])+`<div class="opts">${btn('next','A different one')}${btn('quiet',O.quiet)}${btn('chat','Something else')}</div>`,
-person:()=>`<h2>${S.urgent?'Please reach a person now':'Talk to a person'}</h2><p>${S.urgent==='yes'?"Thank you for saying so. This demo can’t keep you safe, but people can. If you might act on these thoughts, call 000. If someone you trust is nearby, ask them to stay with you.":S.urgent?"Not being sure is reason enough to call. You don’t need to know what to say. If you feel in danger, call 000.":"You don’t need a crisis, or the right words. These are Australian services."}</p><div class="big">${HELP.map(h=>`<a class="b${h[3]?' now':''}" href="${h[0]}"><b>${h[1]}</b><span>${h[2]}</span></a>`).join('')}</div><p>Outside Australia: call your local emergency number, or find a helpline at <a style="color:var(--sun)" href="https://findahelpline.com">findahelpline.com</a>.</p><p>For ongoing support, find a GP or local service at <a style="color:var(--sun)" href="https://www.healthdirect.gov.au/australian-health-services">healthdirect.gov.au</a>.</p>`,
+person:()=>`<h2>${S.urgent?'Please reach a person now':'Talk to a person'}</h2><p>${S.urgent==='yes'?Q.supportAfterYes:S.urgent?Q.supportAfterUnsure:HELP.intro}</p><div class="big">${HELP.contacts.map(h=>`<a class="b${h.emergency?' now':''}" href="${h.link}"><b>${h.number}</b><span>${h.about}</span></a>`).join('')}</div><p>Outside Australia: call your local emergency number, or find a helpline at <a style="color:var(--sun)" href="https://findahelpline.com">findahelpline.com</a>.</p><p>For ongoing support, find a GP or local service at <a style="color:var(--sun)" href="https://www.healthdirect.gov.au/australian-health-services">healthdirect.gov.au</a>.</p>`,
 stop:()=>`<h2>You can stop here</h2><p>Nothing was saved. You don’t need to finish anything.</p><div class="opts">${btn('home','Start again')}${btn('feed','Give feedback on the demo')}${btn('person',O.person)}</div>`,
 feed:()=>`<h2>How did the demo feel?</h2><p>For testers. Answer any, or none.</p>${F.map((f,i)=>`<div class="row"><p class="q">${f[0]}</p><div class="opts">${f.slice(1).map(x=>`<button data-f="${i}" aria-pressed="false">${x}</button>`).join('')}</div></div>`).join('')}<label for="note">Any words that felt wrong?</label><textarea id="note"></textarea><p>Your answers aren’t sent to anyone. Copy them to share.</p><button data-o="copy">Copy my feedback</button><p id="cp" role="status" style="white-space:pre-line;margin-top:12px"></p>`,
-words:()=>`<h2>All the wording</h2><p>For reviewers. Each start leads to the reply, an optional small step, then the same four choices: ${base.map(b=>O[b].toLowerCase()).join(', ')}.</p>${P.map(p=>`<div class="row"><p class="q">${esc(p.say)}</p><p>${esc(p.r)}</p><p><b>${esc(p.sl)}:</b> ${esc(p.s)}</p></div>`).join('')}<div class="row"><p class="q">When someone types their own words</p><p>“I am not okay”: ${T.notok}</p><p>“Ugh”: ${T.ugh}</p><p>“Today was good”: ${T.good}</p><p>A loss, such as “my dog died”: ${T.loss}</p><p>Other short messages: ${T.short}</p><p>Other longer messages: ${T.long}</p></div><div class="row"><p class="q">Safety check</p><p>${SAFE}</p><p>“Yes”, “I’m not sure” and any unclear typed answer open the support numbers. “No” continues, with the numbers still at the top.</p><p>The demo looks for a short list of phrases. It will miss some and misread others, so a real tool must not depend on it.</p></div>`
+words:()=>`<h2>All the wording</h2><p>For reviewers. Each start leads to the reply, an optional small step, then the same four choices: ${base.map(b=>O[b].toLowerCase()).join(', ')}.</p>${P.map(p=>`<div class="row"><p class="q">${esc(p.label)}</p><p>${esc(p.reply)}</p><p><b>${esc(p.stepLabel)}:</b> ${esc(p.step)}</p></div>`).join('')}<div class="row"><p class="q">When someone types their own words</p><p>“I am not okay”: ${T.notOkay}</p><p>“Ugh”: ${T.ugh}</p><p>“Today was good”: ${T.good}</p><p>A loss, such as “my dog died”: ${T.loss}</p><p>Other short messages: ${T.otherShort}</p><p>Other longer messages: ${T.otherLong}</p></div><div class="row"><p class="q">Safety check</p><p>${Q.question}</p><p>“Yes”, “I’m not sure” and any unclear typed answer open the support numbers. “No” continues, with the numbers still at the top.</p><p>The demo looks for a short list of phrases. It will miss some and misread others, so a real tool must not depend on it.</p></div>`
 };
 function draw(){
  const pg=!['home','chat','quiet'].includes(S.v);
