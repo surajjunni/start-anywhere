@@ -1,0 +1,7 @@
+{
+  "name": "start-anywhere",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}

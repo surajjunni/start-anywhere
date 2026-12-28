@@ -17,11 +17,14 @@ Many tools ask people to explain how they feel before offering anything. On a ha
 
 ## Try it
 
-Download or clone the repo and open `index.html` in a browser. There is nothing to install or build.
+Download or clone the whole repo and open `index.html` in a browser. There is nothing to install or build.
 
 ## How it works
 
-- One HTML file with plain CSS and JavaScript.
+- Plain HTML, CSS and JavaScript, with no build step.
+- `replies.js` holds the replies, safety wording and support contacts, so they can be reviewed in one place.
+- `match.js` decides which reply suits a typed message.
+- `index.html` holds the page itself, including headings and the calming activities.
 - Every reply is pre-written, so each one can be reviewed. There is no live AI.
 - Typed messages are matched to replies with simple word patterns.
 - The page does not save or send what you type. It loads its font from Google Fonts, so Google may log that request.
@@ -29,11 +32,23 @@ Download or clone the repo and open `index.html` in a browser. There is nothing 
 
 ## Known limits
 
-- **The safety check is basic.** It looks for a short list of phrases, will miss some people at risk and will misread others. A real tool must not depend on it.
+- **The safety check misses a lot.** It only looks for a short list of phrases. Of 40 invented at-risk messages in the tests, it caught 23 and missed 17, including "I took too many pills". A real tool must not depend on it.
 - It does not contact anyone on a person's behalf.
 - Support numbers are Australian and were checked in December 2026. Check them again before reuse.
 - It has not been tested for accessibility, including with screen readers.
 - It is not suitable for people experiencing psychosis, OCD, an eating disorder, acute trauma or a crisis. These need specialist design input.
+
+## Tests
+
+With [Node.js](https://nodejs.org) 20 or later, run:
+
+```bash
+npm test
+```
+
+The test messages are in `tests/messages.js`. They include messages about suicide and self-harm. All are invented, and none have been reviewed by a clinician.
+
+Known safety misses and false alarms are marked "todo", so they are reported without failing the run. **A passing run shows that the demo behaves as expected, not that it is safe or helpful.**
 
 ## Research that shaped it
 
